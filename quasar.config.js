@@ -89,15 +89,15 @@ export default defineConfig((ctx) => {
     },
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#devserver
+    // quasar.config.js
     devServer: {
       port: 9000,
-      open: true,
       proxy: {
-        // Redirects local calls to the actual Indian Stock API
+        // This tells Quasar: "When I call /api, actually go to stock.indianapi.in"
         '/api': {
           target: 'https://stock.indianapi.in',
           changeOrigin: true,
-          pathRewrite: { '^/api': '' },
+          pathRewrite: { '^/api': '' }, // This removes '/api' before hitting the server
         },
       },
     },

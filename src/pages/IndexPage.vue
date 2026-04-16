@@ -100,6 +100,7 @@ export default {
       options: [],
       details: null,
       apiKey: import.meta.env.VITE_API_KEY,
+      url: import.meta.env.VITE_URL,
     }
   },
   methods: {
@@ -111,7 +112,7 @@ export default {
       }
 
       try {
-        const res = await axios.get('https://stock.indianapi.in/industry_search', {
+        const res = await axios.get(`${this.url}/industry_search`, {
           params: { query: val },
           headers: {
             'x-api-key': this.apiKey, // This fixes the "Missing API Key" from your screenshot
@@ -137,26 +138,33 @@ export default {
     },
 
     async onStockSelect(target) {
+      console.log('target', target)
+
       if (!target) return
       this.$q.loading.show({ message: 'Syncing Market Data...' })
 
       try {
-        const res = await axios.get(`/api/stock?symbol=${target.value}`, {
+        // FIX: Only pass the symbol/value string, not the whole 'target' object
+        const res = await axios.get(`${this.url}/stock`, {
+          params: { symbol: target.value, name: target.value }, // Use .value (which is the symbol)
           headers: { 'x-api-key': this.apiKey },
         })
+
+        // Handle the array response (API usually returns an array for /stock)
+        const stockData = Array.isArray(res.data) ? res.data[0] : res.data
+        console.log('stockData', stockData)
 
         this.details = {
           name: target.label,
           sector: target.sector,
-          price: res.data.currentPrice,
-          pChange: res.data.percentChange,
-          overallTrend: target.trend.overallRating,
-          shortTrend: target.trend.shortTermTrends,
-          longTrend: target.trend.longTermTrends,
+          price: stockData.currentPrice || 'N/A',
+          pChange: stockData.percentChange || 0,
+          overallTrend: target.trend?.overallRating || 'Neutral',
+          shortTrend: target.trend?.shortTermTrends || 'N/A',
+          longTrend: target.trend?.longTermTrends || 'N/A',
         }
       } catch (err) {
-        console.log(err)
-
+        console.error(err)
         this.$q.notify({ message: 'Price Fetch Failed', color: 'negative' })
       } finally {
         this.$q.loading.hide()

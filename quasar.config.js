@@ -93,11 +93,12 @@ export default defineConfig((ctx) => {
     devServer: {
       port: 9000,
       proxy: {
-        // This tells Quasar: "When I call /api, actually go to stock.indianapi.in"
         '/api': {
+          // Directs requests to the correct subdomain shown in your working browser test
           target: 'https://stock.indianapi.in',
           changeOrigin: true,
-          pathRewrite: { '^/api': '' }, // This removes '/api' before hitting the server
+          // This is vital: it strips '/api' so the server sees '/industry_search'
+          pathRewrite: { '^/api': '' },
         },
       },
     },

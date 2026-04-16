@@ -111,8 +111,11 @@ export default {
       }
 
       try {
-        const res = await axios.get(`/api/industry_search?query=${val}`, {
-          headers: { 'x-api-key': this.apiKey },
+        const res = await axios.get('https://stock.indianapi.in/industry_search', {
+          params: { query: val },
+          headers: {
+            'x-api-key': this.apiKey, // This fixes the "Missing API Key" from your screenshot
+          },
         })
         console.log('res', res)
 

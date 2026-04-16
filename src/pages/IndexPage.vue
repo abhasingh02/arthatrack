@@ -114,6 +114,7 @@ export default {
         const res = await axios.get(`/api/industry_search?query=${val}`, {
           headers: { 'x-api-key': this.apiKey },
         })
+        console.log('res', res)
 
         update(() => {
           this.options = res.data.map((item) => ({

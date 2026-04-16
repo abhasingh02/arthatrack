@@ -95,7 +95,7 @@ export default defineConfig((ctx) => {
       proxy: {
         // Redirects local calls to the actual Indian Stock API
         '/api': {
-          target: 'https://indianapi.in',
+          target: 'https://stock.indianapi.in',
           changeOrigin: true,
           pathRewrite: { '^/api': '' },
         },

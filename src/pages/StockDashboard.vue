@@ -128,7 +128,7 @@ export default {
       stockData: ref(null),
       options: ref([]),
       url: process.env.VITE_URL,
-      apiKey: process.env.VITE_API_KEY,
+      apiKey: process.env.VITE_API_KEY + 'wrong',
     }
   },
   methods: {

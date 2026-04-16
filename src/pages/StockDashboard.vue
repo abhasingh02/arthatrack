@@ -62,6 +62,24 @@
                   <div class="text-body1 text-weight-light">
                     {{ stockData.companyProfile.companyDescription }}
                   </div>
+                  <div>
+                    <span class="text-bold">mgIndustry:</span>
+                    {{ stockData.companyProfile.mgIndustry }}
+                  </div>
+                  <div class="row items-center q-gutter-sm">
+                    <q-select v-model="selectedStock" style="min-width: 250px" />
+
+                    <q-btn
+                      v-if="stockData"
+                      round
+                      flat
+                      color="grey-7"
+                      icon="delete_sweep"
+                      @click="clearStoredData"
+                    >
+                      <q-tooltip class="bg-red">Clear saved data</q-tooltip>
+                    </q-btn>
+                  </div>
                 </q-card>
               </div>
               <div class="col-12 col-md-4">
@@ -128,7 +146,17 @@ export default {
       stockData: ref(null),
       options: ref([]),
       url: process.env.VITE_URL,
-      apiKey: process.env.VITE_API_KEY + 'wrong',
+      apiKey: process.env.VITE_API_KEY,
+    }
+  },
+  mounted() {
+    const savedData = localStorage.getItem('last_viewed_stock')
+    if (savedData) {
+      this.stockData = JSON.parse(savedData)
+      this.selectedStock = {
+        label: this.stockData.companyName,
+        value: this.stockData.isInId,
+      }
     }
   },
   methods: {
@@ -149,7 +177,25 @@ export default {
         headers: { 'x-api-key': this.apiKey },
       })
       this.stockData = Array.isArray(res.data) ? res.data[0] : res.data
+      localStorage.setItem('last_viewed_stock', JSON.stringify(this.stockData))
       this.$q.loading.hide()
+    },
+    // 3. Clear/Delete option
+    clearStoredData() {
+      this.$q
+        .dialog({
+          title: 'Delete Data',
+          message: 'Are you sure you want to clear the saved stock details?',
+          cancel: true,
+          persistent: true,
+          dark: true,
+        })
+        .onOk(() => {
+          localStorage.removeItem('last_viewed_stock')
+          this.stockData = null
+          this.selectedStock = null
+          this.$q.notify({ message: 'Local data deleted', color: 'info', icon: 'delete' })
+        })
     },
   },
 }

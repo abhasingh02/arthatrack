@@ -51,6 +51,8 @@
           <q-tab name="technicals" label="Technicals" />
           <q-tab name="leadership" label="Leadership" />
           <q-tab name="peers" label="Peers" />
+          <q-tab name="news" label="News" />
+          <q-tab name="deepanalysis" label="Deep Analysis" />
         </q-tabs>
 
         <q-tab-panels v-model="currentTab" animated class="bg-transparent">
@@ -59,6 +61,7 @@
               <div class="col-12 col-md-8">
                 <q-card class="bento-cell bg-grey-10 q-pa-md">
                   <div class="text-subtitle1 text-grey-5 q-mb-sm">About Company</div>
+
                   <div class="text-body1 text-weight-light">
                     {{ stockData.companyProfile.companyDescription }}
                   </div>
@@ -66,6 +69,11 @@
                     <span class="text-bold">mgIndustry:</span>
                     {{ stockData.companyProfile.mgIndustry }}
                   </div>
+                  <div>
+                    <span class="text-bold">ISIN:</span>
+                    {{ stockData.companyProfile.isInId }}
+                  </div>
+
                   <div class="row items-center q-gutter-sm">
                     <q-select v-model="selectedStock" style="min-width: 250px" />
 
@@ -116,6 +124,12 @@
           <q-tab-panel name="peers" class="q-pa-none">
             <PeerComparison :peers="stockData.stockDetailsReusableData.peerCompanyList" />
           </q-tab-panel>
+          <q-tab-panel name="news" class="q-pa-none">
+            <NewsDialog :newsList="stockData.recentNews" />
+          </q-tab-panel>
+          <q-tab-panel name="deepanalysis" class="q-pa-none">
+            <DeepAnalysis :stockFinancialData="stockData.stockFinancialData" />
+          </q-tab-panel>
         </q-tab-panels>
       </div>
 
@@ -136,9 +150,18 @@ import AnalystChart from 'components/stock/AnalystChart.vue'
 import TechnicalChart from 'components/stock/TechnicalChart.vue'
 import KeyMetrics from 'components/stock/KeyMetrics.vue'
 import PeerComparison from 'components/stock/PeerComparison.vue'
+import NewsDialog from 'src/components/stock/NewsDialog.vue'
+import DeepAnalysis from 'src/components/stock/DeepAnalysis.vue'
 
 export default {
-  components: { AnalystChart, TechnicalChart, KeyMetrics, PeerComparison },
+  components: {
+    AnalystChart,
+    TechnicalChart,
+    KeyMetrics,
+    PeerComparison,
+    NewsDialog,
+    DeepAnalysis,
+  },
   setup() {
     return {
       currentTab: ref('overview'),
@@ -192,6 +215,7 @@ export default {
         })
         .onOk(() => {
           localStorage.removeItem('last_viewed_stock')
+          localStorage.removeItem('deep_analysis')
           this.stockData = null
           this.selectedStock = null
           this.$q.notify({ message: 'Local data deleted', color: 'info', icon: 'delete' })

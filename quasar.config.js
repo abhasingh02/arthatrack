@@ -90,13 +90,20 @@ export default defineConfig((ctx) => {
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#devserver
     devServer: {
-      // https: true,
-      open: true, // opens browser window automatically
+      port: 9000,
+      open: true,
+      proxy: {
+        // Redirects local calls to the actual Indian Stock API
+        '/api': {
+          target: 'https://indianapi.in',
+          changeOrigin: true,
+          pathRewrite: { '^/api': '' },
+        },
+      },
     },
-
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
     framework: {
-      config: {},
+      config: { dark: true }, // Defaulting to Dark Mode
 
       // iconSet: 'material-icons', // Quasar icon set
       // lang: 'en-US', // Quasar language pack
@@ -109,7 +116,7 @@ export default defineConfig((ctx) => {
       // directives: [],
 
       // Quasar plugins
-      plugins: [],
+      plugins: ['Notify', 'Loading'],
     },
 
     // animations: 'all', // --- includes all animations
